@@ -1,0 +1,8 @@
+services:
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.5.1
+    container_name: nikshet-prod-nginx-exporter
+    command:
+      - -nginx.scrape-uri=http://nginx:80/stub_status
+    networks:
+      - backend-net

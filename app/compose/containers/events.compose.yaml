@@ -1,0 +1,24 @@
+services:
+  events-processor:
+    build:
+      context: ../../events-processor
+    container_name: nikshet-prod-events-processor
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "grpc_health_probe", "-addr=localhost:50051" ]
+      interval: 10s
+      start_period: 1s
+      timeout: 5s
+      retries: 5
+    env_file:
+      - ../configs/.events.env
+    environment:
+      CLICKHOUSE_DB: ab_platform
+      CLICKHOUSE_URL: http://clickhouse:8123
+    depends_on:
+      ch-migrations:
+        condition: service_completed_successfully
+      admin-server:
+        condition: service_healthy
+    networks:
+      - backend-net

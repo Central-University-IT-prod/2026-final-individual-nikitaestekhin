@@ -1,0 +1,30 @@
+[package]
+name = "events-processor"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.101"
+base64 = "0.22.1"
+chrono = { version = "0.4.43", features = ["serde"] }
+clickhouse = { version = "0.14.2", features = ["chrono", "uuid"] }
+dashmap = "6.1.0"
+futures = "0.3.32"
+jsonschema = "0.42.0"
+pest = "2.8.5"
+pest_derive = "2.8.5"
+prost = "0.14.3"
+serde = "1.0.228"
+serde_json = "1.0.149"
+sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio-rustls"] }
+tokio = { version = "1.49.0", features = ["macros", "rt-multi-thread", "signal"] }
+tonic = "0.14.4"
+tonic-health = "0.14.4"
+tonic-prost = "*"
+tracing = "0.1.44"
+tracing-subscriber = "0.3.22"
+uuid = { version = "1.21.0", features = ["v4", "serde"] }
+
+
+[build-dependencies]
+tonic-prost-build = "*"

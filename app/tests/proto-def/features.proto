@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package com.nikshet.ab.proto;
+
+option java_package = "com.nikshet.ab.proto";
+option java_outer_classname = "MetricServiceProto";
+
+
+service DecideService {
+  rpc GetFeatureValue(FeatureValueRequest) returns (FeatureValueResponse);
+
+  rpc GetFeatureValues(FeatureValuesRequest) returns (FeatureValuesResponse);
+}
+
+message FeatureValueRequest {
+  string feature_key = 1;
+  string subject_id = 2;
+  string subject_attributes = 3;
+}
+
+message FeatureValuesRequest {
+  string subject_id = 1;
+  string subject_attributes = 2;
+  repeated FeatureFlagRequest features = 3;
+}
+
+message FeatureFlagRequest {
+  string feature_key = 1;
+}
+
+message FeatureValueResponse {
+  string value = 1;
+  string variant_id = 2;
+  string experiment_id = 3;
+}
+
+message FeatureValuesResponse {
+  map<string, FeatureValueResponse> feature_values = 1;
+}

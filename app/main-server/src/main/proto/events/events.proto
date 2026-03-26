@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package com.nikshet.ab.proto;
+
+option java_package = "com.nikshet.ab.proto";
+option java_outer_classname = "SchemaValidationProto";
+
+service SchemaValidationService {
+  rpc ValidateSchema(ValidateSchemaRequest) returns (ValidateSchemaResponse);
+
+  rpc ValidateInstance(ValidateInstanceRequest) returns (ValidateInstanceResponse);
+}
+
+
+message ValidateSchemaRequest {
+  string schema_json = 1;
+}
+
+message ValidateInstanceRequest {
+  string schema_json = 1;
+  string instance_json = 2;
+}
+
+
+message ValidateSchemaResponse {
+  bool is_valid = 1;
+  repeated string errors = 2;
+}
+
+message ValidateInstanceResponse {
+  bool is_valid = 1;
+  repeated string errors = 2;
+}

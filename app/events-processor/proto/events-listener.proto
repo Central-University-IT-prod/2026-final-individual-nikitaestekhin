@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package com.nikshet.ab.proto;
+
+option java_package = "com.nikshet.ab.proto";
+option java_outer_classname = "SchemaValidationProto";
+
+service EventIngestionService {
+  rpc CreateEvent(CreateEventRequest) returns (CreateEventResponse);
+  
+  rpc CreateEventBatch(CreateEventBatchRequest) returns (CreateEventBatchResponse);
+}
+
+message CreateEventRequest {
+  string event_type = 1;
+  int64 created_at_unix_ms = 2;
+  string session_id = 3;
+  string experiment_id = 4;
+  string subject_id = 5;
+  string variant_id = 6;
+  string event_id = 7;
+  string props = 8;
+}
+
+message CreateEventBatchRequest {
+  repeated CreateEventRequest events = 1;
+}
+
+message CreateEventResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message CreateEventBatchResponse {
+  int32 total_count = 1;
+  int32 valid_count = 2;
+  int32 invalid_count = 3;
+  repeated EventValidationError errors = 4;
+}
+
+message EventValidationError {
+  string event_id = 1;
+  string event_type = 2;
+  string reason = 3;
+  string field_path = 4;
+}

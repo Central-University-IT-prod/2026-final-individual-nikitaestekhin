@@ -1,0 +1,12 @@
+services:
+  smtp-fake:
+    image: axllent/mailpit:v1.29.1
+    container_name: nikshet-prod-smtp-fake
+    restart: unless-stopped
+    environment:
+      - MP_MAX_MESSAGES=500
+      - MP_SMTP_AUTH_ACCEPT_ANY=1
+      - MP_SMTP_AUTH_ALLOW_INSECURE=1
+      - MP_WEBROOT=/mail
+    networks:
+      - backend-net

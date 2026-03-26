@@ -1,0 +1,23 @@
+services:
+  dsl-processor:
+    build:
+      context: ../../dsl
+    container_name: nikshet-prod-dsl
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "grpc_health_probe", "-addr=localhost:50051" ]
+      interval: 10s
+      start_period: 1s
+      timeout: 5s
+      retries: 5
+    environment:
+      CLICKHOUSE_DB: ab_platform
+      CLICKHOUSE_URL: http://clickhouse:8123
+      LOG_LEVEL: info
+    depends_on:
+      main-db:
+        condition: service_healthy
+    env_file:
+      - ../configs/.dsl.env
+    networks:
+      - backend-net

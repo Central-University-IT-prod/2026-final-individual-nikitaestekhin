@@ -1,0 +1,30 @@
+services:
+  admin-server:
+    build:
+      context: ../../main-server
+      dockerfile: ../main-server/Dockerfile
+    container_name: nikshet-prod-admin-server
+    environment:
+      DB_URL: REDACTED
+      DSL_SERVICE: dsl-processor:50051
+      EVENTS_SERVICE: events-processor:50051
+      RABBITMQ_HOST: rabbitmq
+    env_file:
+      - ../configs/.db.env
+      - ../configs/.admin.env
+      - ../configs/.admin-api.env
+    depends_on:
+      main-db:
+        condition: service_healthy
+      dsl-processor:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/v1/health"]
+      interval: 10s
+      start_period: 1s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend-net

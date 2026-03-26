@@ -1,0 +1,18 @@
+include:
+  - path: components/networks.compose.yaml
+  - path: components/volumes.compose.yaml
+
+  - path: containers/admin-server.compose.yaml
+  - path: containers/db.compose.yaml
+  - path: containers/nginx.compose.yaml
+  - path: containers/clickhouse.compose.yaml
+  - path: containers/dsl.compose.yaml
+  - path: containers/events.compose.yaml
+  - path: containers/features.compose.yaml
+  - path: containers/redis.compose.yaml
+  - path: containers/observer.compose.yaml
+  - path: containers/rabbitmq.compose.yaml
+  - path: containers/notification.compose.yaml
+  - path: containers/smtp.compose.yaml
+  - path: containers/nginx-exporter.compose.yaml
+  - path: containers/visualizer.compose.yaml

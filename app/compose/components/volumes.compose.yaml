@@ -1,0 +1,9 @@
+volumes:
+  main-server-db:
+    name: nikshet-prod-main-db
+  clickhouse_data:
+    name: nikshet-prod-clickhouse
+  redis-data:
+    name: nikshet-prod-redis
+  rabbitmq-data:
+    name: nikshet-prod-rabbitmq

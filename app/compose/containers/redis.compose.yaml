@@ -1,0 +1,15 @@
+services:
+  redis:
+    image: redis:8.2.4-alpine
+    container_name: nikshet-prod-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - backend-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      start_period: 1s
+      timeout: 5s
+      retries: 5

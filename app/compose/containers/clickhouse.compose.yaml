@@ -1,0 +1,38 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.12-alpine
+    container_name: nikshet-prod-clickhouse
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--timeout=3", "http://127.0.0.1:8123/ping", "-O", "/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    env_file:
+      - ../configs/.clickhouse.env
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ../../clickhouse/config.d:/etc/clickhouse-server/config.d:ro
+      - ../../clickhouse/users.d/users.xml:/etc/clickhouse-server/users.d/users.xml:ro
+    environment:
+      - CLICKHOUSE_DB=ab_platform
+    networks:
+      - backend-net
+
+  ch-migrations:
+    build:
+      context: ../../clickhouse/migrations
+      dockerfile: ../../clickhouse/migrations/Dockerfile
+    container_name: nikshet-prod-clickhouse-migration
+    restart: no
+    env_file:
+      - ../configs/.clickhouse.env
+    environment:
+      - CH_MIGRATIONS_HOST=http://clickhouse:8123
+      - CH_MIGRATIONS_DB=ab_platform
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    networks:
+      - backend-net

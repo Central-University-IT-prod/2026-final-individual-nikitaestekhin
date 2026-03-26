@@ -1,0 +1,181 @@
+// ========================================
+// Общие правила
+// ========================================
+
+WHITESPACE = _{ " " | "\t" | "\n" | "\r" }
+
+// ========================================
+// Точки входа
+// ========================================
+
+targeting_expr = { targeting_logic ~ EOI }
+metric_expr = { metric_arithmetic ~ EOI }
+guardrail_expr = { guardrail_logic ~ EOI }
+
+// ========================================
+// Guardrails: логические выражения с метриками
+// ========================================
+
+guardrail_logic = { guardrail_term ~ (guardrail_or ~ guardrail_term)* }
+guardrail_term = { guardrail_factor ~ (guardrail_and ~ guardrail_factor)* }
+guardrail_factor = { NOT ~ guardrail_factor | guardrail_primary }
+
+guardrail_primary = {
+    metric_comparison |
+    "(" ~ guardrail_logic ~ ")"
+}
+
+guardrail_and = _{ WHITESPACE* ~ AND ~ WHITESPACE* }
+guardrail_or = _{ WHITESPACE* ~ OR ~ WHITESPACE* }
+
+metric_comparison = { metric_arithmetic ~ comparison_operator ~ metric_arithmetic }
+
+// ========================================
+// Метрики: арифметика
+// ========================================
+
+unary_minus = _{ "-" }
+
+metric_arithmetic = { metric_term ~ (add_op ~ metric_term)* }
+metric_term = { metric_factor ~ (mul_op ~ metric_factor)* }
+metric_factor = { unary_minus ~ metric_factor | metric_primary }
+// metric_factor = { "-" ~ metric_factor | metric_primary }
+
+metric_primary = {
+    funnel_call |
+    aggregation_call |
+    metric_reference |
+    number |
+    "(" ~ metric_arithmetic ~ ")"
+}
+
+// ========================================
+// Агрегации: с ОПЦИОНАЛЬНЫМ окном
+// ========================================
+
+aggregation_call = {
+    aggregation_name ~ "(" ~ 
+    event_path ~ 
+    ("," ~ WHITESPACE* ~ duration)? 
+    ~ ")"
+}
+
+// ========================================
+// Воронки: ВСЕГДА с окном
+// ========================================
+
+funnel_call = {
+    "funnel" ~ "(" ~ 
+    event_path ~ "," ~ WHITESPACE* ~ 
+    event_path ~ "," ~ WHITESPACE* ~ 
+    duration ~ "," ~ WHITESPACE* ~
+    attribution_fields ~ ")"
+}
+
+// ========================================
+// Ссылки на метрики: с ОПЦИОНАЛЬНЫМ окном
+// ========================================
+
+metric_reference = { ("m" | "M") ~ "." ~ identifier ~ ("(" ~ WHITESPACE* ~ duration ~ WHITESPACE* ~ ")")? }
+
+// ========================================
+// Поля для атрибуции
+// ========================================
+
+attribution_fields = { "[" ~ attribution_field_list? ~ "]" }
+attribution_field_list = { identifier ~ ("," ~ WHITESPACE* ~ identifier)* }
+
+// ========================================
+// Имена агрегаций
+// ========================================
+
+aggregation_name = {
+    "count" | "user_count" | 
+    "sum" | "mean" | "median" |
+    "min" | "max" |
+    "p50" | "p75" | "p90" | "p95" | "p99"
+}
+
+// ========================================
+// Пути к событиям: e.event или e.event.field
+// ========================================
+
+event_path = @{ ("e" | "E") ~ "." ~ identifier ~ ("." ~ identifier)? }
+
+// ========================================
+// Таргетинг: атрибуты через g.
+// ========================================
+
+targeting_logic = { targeting_term ~ (OR ~ targeting_term)* }
+targeting_term = { targeting_factor ~ (AND ~ targeting_factor)* }
+targeting_factor = { NOT ~ targeting_factor | targeting_primary }
+
+targeting_primary = {
+    comparison_expr |
+    in_expr |
+    "(" ~ targeting_logic ~ ")"
+}
+
+comparison_expr = { field ~ comparison_operator ~ value }
+in_expr = { field ~ in_operator ~ array }
+
+field = @{ ("g" | "G") ~ "." ~ identifier ~ ("." ~ identifier)* }
+
+in_operator = {
+    ("i" | "I") ~ ("n" | "N") |
+    ("n" | "N") ~ ("o" | "O") ~ ("t" | "T") ~ WHITESPACE* ~ ("i" | "I") ~ ("n" | "N")
+}
+
+// ========================================
+// Операторы
+// ========================================
+
+comparison_operator = {
+    "==" | "=" | "!=" | 
+    "<=" | ">=" | 
+    "<" | ">"
+}
+
+add_op = { WHITESPACE* ~ ("+" | "-") ~ WHITESPACE* }
+mul_op = { WHITESPACE* ~ ("*" | "/") ~ WHITESPACE* }
+
+AND = @{ ("a" | "A") ~ ("n" | "N") ~ ("d" | "D") }
+OR  = @{ ("o" | "O") ~ ("r" | "R") }
+NOT = @{ ("n" | "N") ~ ("o" | "O") ~ ("t" | "T") }
+
+// ========================================
+// Временные окна
+// ========================================
+
+duration = @{ ASCII_DIGIT+ ~ time_unit }
+time_unit = @{ "s" | "m" | "h" | "d" | "w" }
+
+// ========================================
+// Значения
+// ========================================
+
+value = _{ date | number | string | boolean }
+
+number = @{
+    ("-"?) ~ 
+    ("0" | ASCII_NONZERO_DIGIT ~ ASCII_DIGIT*) ~
+    ("." ~ ASCII_DIGIT+)?
+}
+
+string = ${ "\"" ~ (!"\"" ~ ANY)* ~ "\"" | "'" ~ (!"'" ~ ANY)* ~ "'" }
+
+boolean = @{ 
+    ("t" | "T") ~ ("r" | "R") ~ ("u" | "U") ~ ("e" | "E") |
+    ("f" | "F") ~ ("a" | "A") ~ ("l" | "L") ~ ("s" | "S") ~ ("e" | "E")
+}
+
+date = @{ "\"" ~ ASCII_DIGIT{4} ~ "-" ~ ASCII_DIGIT{2} ~ "-" ~ ASCII_DIGIT{2} ~ "\"" }
+
+array = _{ "[" ~ array_items? ~ "]" }
+array_items = { value ~ ("," ~ WHITESPACE* ~ value)* }
+
+// ========================================
+// Идентификаторы
+// ========================================
+
+identifier = @{ ASCII_ALPHA ~ (ASCII_ALPHANUMERIC | "_")* }

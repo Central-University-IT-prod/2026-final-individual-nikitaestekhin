@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<clickhouse>
+    <listen_host>0.0.0.0</listen_host>
+    <http_port>8123</http_port>
+        <native_port>9000</native_port>
+
+    <open_ports>
+        <http>8123</http>
+        <native>9000</native>
+    </open_ports>
+
+    <display_name>ab-platform-clickhouse</display_name>
+
+    <logger>
+        <level>warning</level>
+        <console>1</console>
+    </logger>
+    <!--    <prometheus>-->
+    <!--        <endpoint>/metrics</endpoint>-->
+    <!--        <port>9363</port>-->
+    <!--        <metrics>true</metrics>-->
+    <!--        <events>true</events>-->
+    <!--    </prometheus>-->
+
+
+    <!--    &lt;!&ndash;    Reduce memory usage&ndash;&gt;-->
+    <!--    <mark_cache_size>67108864</mark_cache_size>        &lt;!&ndash; 64 MB &ndash;&gt;-->
+    <!--    <uncompressed_cache_size>134217728</uncompressed_cache_size> &lt;!&ndash; 128 MB &ndash;&gt;-->
+
+    <!--    <background_pool_size>4</background_pool_size>-->
+    <!--    <background_schedule_pool_size>4</background_schedule_pool_size>-->
+    <!--    <merge_tree>-->
+    <!--        <number_of_free_entries_in_pool_to_execute_mutation>4</number_of_free_entries_in_pool_to_execute_mutation>-->
+    <!--        <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>4</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>-->
+    <!--    </merge_tree>-->
+
+    <!--    <enable_geohash_column_encoding>false</enable_geohash_column_encoding>-->
+
+    <!--    https://kb.altinity.com/altinity-kb-setup-and-maintenance/configure_clickhouse_for_low_mem_envs/-->
+    <!-- disable some optional components/tables -->
+    <mysql_port remove="1"/>
+    <postgresql_port remove="1"/>
+    <query_thread_log remove="1"/>
+    <opentelemetry_span_log remove="1"/>
+    <processors_profile_log remove="1"/>
+
+    <!-- decrease the cache sizes -->
+    <mark_cache_size>268435456</mark_cache_size> <!-- 256 MB -->
+    <index_mark_cache_size>67108864</index_mark_cache_size> <!-- 64 MB -->
+    <uncompressed_cache_size>16777216</uncompressed_cache_size> <!-- 16 MB -->
+
+    <!-- control the concurrency -->
+    <max_thread_pool_size>2000</max_thread_pool_size>
+    <max_connections>64</max_connections>
+    <max_concurrent_queries>8</max_concurrent_queries>
+    <!-- 75% of the RAM, leave more for the system -->
+    <max_server_memory_usage_to_ram_ratio>0.75</max_server_memory_usage_to_ram_ratio>
+    <!-- We leave the overcommiter to manage available ram for queries-->
+    <max_server_memory_usage>0</max_server_memory_usage>
+
+    <!-- reconfigure the main pool to limit the merges (those can create problems if the insert pressure is high) -->
+    <background_pool_size>2</background_pool_size>
+    <background_merges_mutations_concurrency_ratio>2</background_merges_mutations_concurrency_ratio>
+    <merge_tree>
+        <merge_max_block_size>1024</merge_max_block_size>
+        <!-- 1 GB max part-->
+        <max_bytes_to_merge_at_max_space_in_pool>1073741824</max_bytes_to_merge_at_max_space_in_pool>
+        <number_of_free_entries_in_pool_to_lower_max_size_of_merge>2</number_of_free_entries_in_pool_to_lower_max_size_of_merge>
+        <number_of_free_entries_in_pool_to_execute_mutation>2</number_of_free_entries_in_pool_to_execute_mutation>
+        <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>2</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>
+        <!-- Reduces memory usage during merges in system.metric_log table (enabled by default) by setting min_bytes_for_wide_part and vertical_merge_algorithm_min_bytes_to_activate to 128MB -->
+        <min_bytes_for_wide_part>134217728</min_bytes_for_wide_part>
+        <vertical_merge_algorithm_min_bytes_to_activate>134217728</vertical_merge_algorithm_min_bytes_to_activate>
+    </merge_tree>
+
+    <!-- shrink all pools to minimum-->
+    <background_buffer_flush_schedule_pool_size>1</background_buffer_flush_schedule_pool_size>
+    <background_merges_mutations_scheduling_policy>round_robin</background_merges_mutations_scheduling_policy>
+    <background_move_pool_size>1</background_move_pool_size>
+    <background_fetches_pool_size>1</background_fetches_pool_size>
+    <background_common_pool_size>2</background_common_pool_size>
+    <background_schedule_pool_size>8</background_schedule_pool_size>
+    <background_message_broker_schedule_pool_size>1</background_message_broker_schedule_pool_size>
+    <background_distributed_schedule_pool_size>1</background_distributed_schedule_pool_size>
+    <tables_loader_foreground_pool_size>0</tables_loader_foreground_pool_size>
+    <tables_loader_background_pool_size>0</tables_loader_background_pool_size>
+</clickhouse>

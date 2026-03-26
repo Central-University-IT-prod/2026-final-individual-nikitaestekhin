@@ -1,0 +1,17 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.2.4-management-alpine
+    container_name: nikshet-prod-rabbitmq
+    restart: unless-stopped
+    env_file:
+      - ../configs/.rabbitmq.env
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - backend-net
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      start_period: 1s
+      timeout: 5s
+      retries: 5

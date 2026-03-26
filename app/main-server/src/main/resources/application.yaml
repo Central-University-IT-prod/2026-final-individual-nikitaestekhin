@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: main-server
+
+  flyway:
+    enabled: true
+
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  grpc:
+    client:
+      channels:
+        dsl-service:
+          address: ${DSL_SERVICE}
+        events-service:
+          address: ${EVENTS_SERVICE}
+
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:notification_user}
+    password: ${RABBITMQ_PASSWORD:notification_password}
+    virtual-host: ${RABBITMQ_VHOST:/}
+
+    connection-timeout: 10000
+    requested-heartbeat: 60
+
+    publisher-confirm-type: correlated
+    publisher-returns: true
+
+
+springdoc:
+  swagger-ui:
+    path: /api/v1/docs/swagger.html
+
+tokens:
+  secret: "${JWT_SECRET}"
+  access-token-expiration: 15m
+  refresh-token-expiration: 7d
+
+
+app:
+  default-admin:
+    email: ${DEFAULT_ADMIN_EMAIL}
+    username: ${DEFAULT_ADMIN_USERNAME}
+    password: ${DEFAULT_ADMIN_PASSWORD}
+
+  api-token: ${ADMIN_API_KEY}
+
+
+notification:
+  rabbitmq:
+    queue:
+      name: ab.notifications.events

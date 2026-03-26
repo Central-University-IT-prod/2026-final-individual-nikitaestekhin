@@ -1,0 +1,22 @@
+services:
+  dev-main-db:
+    image: postgres:18-alpine3.22
+    container_name: nikshet-prod-dev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: main
+    ports:
+      - "5431:5432"
+    env_file:
+      - configs/.db.env
+    volumes:
+      - dev-main-server-db:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready" ]
+      interval: 10s
+      start_period: 1s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dev-main-server-db:

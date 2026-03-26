@@ -1,0 +1,28 @@
+services:
+  notification-service:
+    build: ../../notification
+    container_name: nikshet-prod-notification
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - REDIS_HOST=redis
+    env_file:
+      - ../configs/.rabbitmq.env
+      - ../configs/.notifications.env
+    networks:
+      - backend-net
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      main-db:
+        condition: service_healthy
+      admin-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)" ]
+      interval: 10s
+      start_period: 30s
+      timeout: 5s
+      retries: 5

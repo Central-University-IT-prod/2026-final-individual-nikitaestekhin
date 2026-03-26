@@ -1,0 +1,2 @@
+ALTER TABLE user_roles
+ALTER COLUMN assigned_by DROP NOT NULL;

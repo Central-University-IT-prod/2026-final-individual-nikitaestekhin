@@ -1,0 +1,34 @@
+include:
+  - path: components/networks.compose.yaml
+  - path: components/volumes.compose.yaml
+
+  - path: containers/admin-server.compose.yaml
+  - path: containers/db.compose.yaml
+  - path: containers/nginx.compose.yaml
+  - path: containers/clickhouse.compose.yaml
+  - path: containers/dsl.compose.yaml
+  - path: containers/events.compose.yaml
+  - path: containers/features.compose.yaml
+  - path: containers/redis.compose.yaml
+  - path: containers/observer.compose.yaml
+  - path: containers/rabbitmq.compose.yaml
+  - path: containers/notification.compose.yaml
+  - path: containers/smtp.compose.yaml
+
+services:
+  tests:
+    build:
+      context: ../tests
+    container_name: nikshet-prod-tests
+    environment:
+      API_BASE_URL: http://nginx:80
+      GRPC_HOST: nginx
+    depends_on:
+      admin-server:
+        condition: service_healthy
+      events-processor:
+        condition: service_healthy
+      features-processor:
+        condition: service_healthy
+    networks:
+      - backend-net

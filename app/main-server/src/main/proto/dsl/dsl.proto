@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package com.nikshet.ab.proto;
+
+option java_package = "com.nikshet.ab.proto";
+option java_outer_classname = "MetricServiceProto";
+
+service DslService {
+  rpc CompileMetric(CompileRequest) returns (CompileResponse);
+  rpc CompileTargeting(CompileRequest) returns (CompileResponse);
+  rpc CompileGuardrail(CompileRequest) returns (CompileResponse);
+
+  rpc ExecuteTargeting(TargetingExecuteRequest) returns (TargetingResult);
+
+  rpc CalculateMetric(CalculateMetricRequest) returns (CalculateMetricResponse);
+  rpc CalculatePlot(CalculatePlotRequest) returns (CalculatePlotResponse);
+
+  rpc ExecuteGuardrail(GuardrailExecuteRequest) returns (GuardrailExecuteResponse);
+}
+
+message IntermediateValue {
+  string function_name = 1;
+  string metric_name = 2;
+  optional string window = 3;
+  double value = 4;
+  uint64 sample_size = 5;
+}
+
+message GuardrailExecuteRequest {
+  string compiled_guardrail_base64 = 1;
+  string experiment_id = 2;
+  repeated string variants_ids = 3;
+}
+
+message GuardrailExecuteResponse {
+  MetricOperationStatus status = 1;
+  bool triggered = 2;
+  repeated IntermediateValue intermediate_values = 3;
+  repeated CompilationError errors = 4;
+}
+
+
+message CompileRequest {
+  string dsl_expression = 1;
+}
+
+message CompileResponse {
+  MetricOperationStatus status = 1;
+  optional string compiled_base64 = 2;
+  repeated CompilationError errors = 3;
+}
+
+enum MetricOperationStatus {
+  SUCCESS = 0;
+  FAILED = 1;
+  VALIDATION_ERROR = 2;
+  PARSE_ERROR = 3;
+  INTERNAL_ERROR = 4;
+}
+
+message CompilationError {
+  string code = 1;
+
+  string message = 2;
+}
+
+message TargetingExecuteRequest {
+  string dsl = 1;
+  string data = 2; // json
+}
+
+message TargetingResult {
+  bool result = 1;
+}
+
+
+message CalculateMetricRequest {
+  string metric = 1;
+  string experiment_id = 2;
+  repeated string variant_ids = 3;
+  TimeRange time_range = 4;
+}
+
+message CalculateMetricResponse {
+  MetricOperationStatus status = 1;
+
+  repeated VariantMetricResult variant_results = 2;
+
+  repeated CompilationError errors = 3;
+}
+
+
+message VariantMetricResult {
+  string variant_id = 1;
+  double value = 2;
+  optional string error = 4;
+}
+
+
+message CalculatePlotRequest {
+  string compiled_metric_base64 = 1;
+  string experiment_id = 2;
+  repeated string variant_ids = 3;
+
+  TimeRange time_range = 4;
+
+  TimeBucket bucket = 5;
+}
+
+message TimeRange {
+  int64 start_unix_ms = 1;
+  int64 end_unix_ms = 2;
+}
+
+message TimeBucket {
+  BucketUnit unit = 1;
+  uint32 value = 2;
+}
+
+enum BucketUnit {
+  MINUTE = 0;
+  HOUR = 1;
+  DAY = 2;
+  WEEK = 3;
+}
+
+message CalculatePlotResponse {
+  MetricOperationStatus status = 1;
+
+  repeated VariantPlotResult variant_plots = 2;
+
+  repeated CompilationError errors = 3;
+}
+
+message VariantPlotResult {
+  string variant_id = 1;
+  repeated PlotPoint points = 2;
+  optional string error = 3;
+}
+
+message PlotPoint {
+  int64 timestamp_unix_ms = 1;
+  double value = 2;
+  uint64 sample_size = 3;
+}

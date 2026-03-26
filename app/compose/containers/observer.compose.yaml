@@ -1,0 +1,25 @@
+services:
+  experiment-observer:
+    build:
+      context: ../../experiment-observer
+    container_name: nikshet-prod-observer
+    restart: unless-stopped
+#    health:
+#      test: [ "CMD", "grpc_health_probe", "-addr=localhost:50051" ]
+#      interval: 10s
+#      start_period: 1s
+#      timeout: 5s
+#      retries: 5
+    environment:
+      DSL_SERVICE_URL: grpc://dsl-processor:50051
+      ADMIN_SERVER_URL: http://admin-server:8080
+    depends_on:
+      dsl-processor:
+        condition: service_healthy
+      admin-server:
+        condition: service_healthy
+    env_file:
+      - ../configs/.observer.env
+      - ../configs/.admin-api.env
+    networks:
+      - backend-net

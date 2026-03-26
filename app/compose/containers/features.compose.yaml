@@ -1,0 +1,28 @@
+services:
+  features-processor:
+    build:
+      context: ../../feature-processor
+    container_name: nikshet-prod-features
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "grpc_health_probe", "-addr=localhost:50051" ]
+      interval: 10s
+      start_period: 1s
+      timeout: 5s
+      retries: 5
+    environment:
+      CLICKHOUSE_DB: ab_platform
+      CLICKHOUSE_URL: http://clickhouse:8123
+      REDIS_URL: redis://redis:6379
+      DSL_SERVICE_URL: grpc://dsl-processor:50051
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      dsl-processor:
+        condition: service_healthy
+    env_file:
+      - ../configs/.features.env
+    networks:
+      - backend-net
